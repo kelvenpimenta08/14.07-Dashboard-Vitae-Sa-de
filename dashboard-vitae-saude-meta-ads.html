@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Vitae Saúde · Keepads</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --green:#00CA9E; --green-d:#00a884; --green-soft:#e6faf5;
+  --ink:#0D0D0D; --txt:#0D0D0D; --mute:#6b7280; --line:#e8ebef;
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f7f9fb; --red:#ef5b4c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Poppins',system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:34px 26px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.logo b{color:var(--green)}
+.logo .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-left:1px}
+.tagline{font-size:10px;color:var(--mute);letter-spacing:2px;text-transform:uppercase;border-left:1px solid var(--line);padding-left:12px}
+.head h1{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.head h1 b{color:var(--green-d)}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--green-d);text-transform:uppercase;font-weight:700;margin-bottom:7px}
+.sub{color:var(--mute);font-size:13px;margin-top:5px}
+.tag{font-size:11px;color:var(--green-d);border:1.5px solid var(--green);padding:6px 14px;border-radius:20px;background:var(--green-soft);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;color:var(--mute);font-size:13px;font-weight:600;padding:12px 20px;cursor:pointer;border-bottom:3px solid transparent;transition:.15s;font-family:inherit}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--green)}
+.view{display:none}.view.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(13,13,13,.04)}
+.kpi .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.kpi .val{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-.5px;color:var(--ink)}
+.kpi .val.green{color:var(--green-d)}
+.kpi .meta{font-size:11px;color:var(--mute);margin-top:5px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(13,13,13,.04)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink);margin-bottom:4px;font-weight:700}
+.card .h-sub{font-size:11px;color:var(--mute);margin-bottom:18px}
+.chart-box{position:relative;height:280px}.chart-sm{position:relative;height:240px}
+.insight{background:var(--green-soft);border:1px solid var(--green);border-radius:16px;padding:22px 24px;margin-top:18px}
+.insight h3{font-size:12px;letter-spacing:2px;color:var(--green-d);text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.insight p{font-size:14px;line-height:1.65;color:#1a3d35}.insight b{color:var(--green-d)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--mute);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:1px;padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line);color:#374151}
+tr:hover td{background:var(--green-soft)}
+.pill{font-size:10px;padding:3px 9px;border-radius:12px;font-weight:600;white-space:nowrap}
+.p-reel{background:#fdeae7;color:var(--red)}.p-img{background:var(--green-soft);color:var(--green-d)}.p-car{background:#fff4d6;color:#b8860b}
+.num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.desc{color:var(--mute);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{text-align:center;color:var(--mute);font-size:11px;margin-top:34px;letter-spacing:.5px}
+.foot b{color:var(--green-d)}
+a.lk{color:var(--green-d);text-decoration:none;font-size:11px;font-weight:600}a.lk:hover{text-decoration:underline}
+.t10{display:flex;flex-direction:column;gap:12px}
+.post{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.15s}
+.post:hover{border-color:var(--green)}
+.rank{font-size:22px;font-weight:800;color:var(--green-d);text-align:center;font-variant-numeric:tabular-nums}
+.post .body .top{display:flex;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+.post .tema{font-size:10px;color:var(--green-d);letter-spacing:.5px;font-weight:600}
+.post .txt{font-size:12.5px;color:#374151;line-height:1.4}
+.post .met{text-align:right;min-width:110px}
+.post .met .big{font-size:20px;font-weight:800;color:var(--green-d);font-variant-numeric:tabular-nums}
+.post .met .lbl{font-size:10px;color:var(--mute);text-transform:uppercase}
+.post .met .sm{font-size:10px;color:var(--mute);margin-top:3px}
+.themebar{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.tb-row{display:grid;grid-template-columns:180px 1fr 60px;gap:12px;align-items:center;font-size:12px}
+.tb-track{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.tb-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-d));border-radius:6px}
+.wins{list-style:none;font-size:13px;line-height:1.7;color:#374151}
+.wins li b{color:var(--green-d)}
+.spikes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.spike{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px;border-top:3px solid var(--green)}
+.spike .sm-mes{font-size:11px;color:var(--green-d);font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+.spike .sm-h{font-size:16px;font-weight:700;margin:6px 0 2px;color:var(--ink)}
+.spike .sm-num{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+.spike .sm-big{font-size:34px;font-weight:800;color:var(--green-d);font-variant-numeric:tabular-nums}
+.spike .sm-pct{font-size:12px;color:var(--ink);font-weight:600;background:var(--green-soft);padding:2px 8px;border-radius:10px}
+.spike .sm-meta{font-size:11px;color:var(--mute);margin-bottom:14px}
+.spike ul{list-style:none}
+.spike li{padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5}
+.spike li b{color:var(--green-d);display:block;margin-bottom:2px}
+.spike li span{color:var(--mute)}
+.spike a.lk{margin-top:12px;display:inline-block}
+.conc{background:var(--ink);border-radius:14px;padding:20px 22px;margin-top:16px}
+.conc .lbl{font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.conc p{font-size:13px;line-height:1.6;color:#e8ebef;margin-bottom:10px}
+.conc p:last-child{margin-bottom:0}.conc b{color:var(--green)}
+.action{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:6px}
+.act{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;padding:16px}
+.act .d{font-size:11px;color:var(--green-d);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.act .h{font-size:14px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.act .p{font-size:12px;color:var(--mute);line-height:1.5}
+.warn{border-left-color:var(--red)} .warn .d{color:var(--red)}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.head h1{font-size:20px}.desc{max-width:140px}.post{grid-template-columns:32px 1fr}.post .met{grid-column:2;text-align:left}.tb-row{grid-template-columns:120px 1fr 50px}.spikes{grid-template-columns:1fr}}
+.tbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.seg-filter{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:10px}
+.chip{background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--mute);padding:7px 14px;border-radius:7px;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--ink)}
+.chip.active{background:var(--green);color:#fff}
+.dinp{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:inherit;font-size:12px;color:var(--ink);outline:none;background:#fff}
+.dinp:focus{border-color:var(--green)}
+.dsep{font-size:11px;color:var(--mute);font-weight:600}
+.search{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-family:inherit;font-size:13px;color:var(--ink);outline:none}
+.search:focus{border-color:var(--green)}
+.count{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.tscroll{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.mtable{font-size:12px}
+.mtable thead th{position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;user-select:none;white-space:nowrap;padding:12px 10px}
+.mtable thead th[data-s]:hover{color:var(--green-d)}
+.mtable thead th.r{text-align:right}
+.mtable thead th.sorted::after{content:" ↓";color:var(--green-d)}
+.mtable thead th.sorted.asc::after{content:" ↑"}
+.mtable td{padding:9px 10px;white-space:nowrap}
+.mtable td.r{text-align:right;font-variant-numeric:tabular-nums}
+.mtable td.txt-col,.mtable th.txt-col{white-space:normal;max-width:280px;min-width:200px;color:var(--mute);font-size:11.5px;text-align:left}
+.mtable td.hi{color:var(--green-d);font-weight:700}
+.mtable .lk{font-size:14px}
+@media(max-width:880px){.mtable td.txt-col,.mtable th.txt-col{display:none}}
+
+.funnel3{display:grid;grid-template-columns:1fr minmax(230px,290px) 1fr;gap:0;align-items:center;max-width:840px;margin:8px auto 0}
+.fn-stages{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fn-stage{width:100%;text-align:center;border-radius:12px;padding:15px 10px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(13,13,13,.04)}
+.fn-stage.f2{width:100%}.fn-stage.f3{width:62%}.fn-stage.f4{width:46%;background:var(--ink);border-color:var(--ink)}
+.fn-stage .fl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.fn-stage .fv{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.5px;margin-top:2px}
+.fn-stage.f4 .fl{color:var(--green)}.fn-stage.f4 .fv{color:#fff}
+.fn-arrow{color:#c7cfcc;line-height:0}
+.fn-side{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 16px;height:100%}
+.fn-side.left{align-items:flex-end}.fn-side.right{align-items:flex-start}
+.fn-anno{display:flex;align-items:center;gap:8px}
+.fn-chip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:112px}
+.fn-chip .k{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.fn-chip .v{font-size:16px;font-weight:800;color:var(--ink);display:block}
+.fn-chip.rate .v{color:var(--green-d)}
+.fn-ar{color:var(--green);flex:none}
+.fn-foot{text-align:center;margin-top:20px;font-size:12.5px;color:var(--mute)}
+.fn-foot b{color:var(--ink)}
+.chg{font-weight:700}.chg.up{color:var(--green-d)}.chg.dn{color:var(--red)}
+.kpi .val.mid{font-size:23px}
+.p-neu{background:#eef1f4;color:#6b7280}
+.post .met .big.red{color:var(--red)}
+.kpi.dark{background:var(--ink);border-color:var(--ink)}
+.kpi.dark .lbl{color:var(--green)}.kpi.dark .val{color:#fff}.kpi.dark .meta{color:#9fb0ab}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.mini .mt{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);font-weight:700;margin-bottom:10px}
+.mini .mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
+.mini .mrow:first-of-type{border-top:none}
+.mini .mrow .mk{color:var(--mute)}.mini .mrow .mv{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:880px){.funnel3{grid-template-columns:1fr}.fn-side{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:10px 0;height:auto}.fn-side.left{align-items:center}.fn-ar{display:none}.split{grid-template-columns:1fr}}
+
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="brand"><span class="logo">keep<b>ads</b><span class="dot"></span></span><span class="tagline">Performance &amp; Estrat&eacute;gia</span></div>
+      <div class="eyebrow">Tr&aacute;fego Pago &middot; Meta Ads</div>
+      <h1>Dashboard de Tr&aacute;fego &middot; <b>Vitae Sa&uacute;de</b></h1>
+      <div class="sub">01 a 14 de julho de 2026 &middot; gest&atilde;o Keepads &middot; 3 campanhas ativas</div>
+    </div>
+    <div class="tag">Leads &middot; Formul&aacute;rio</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="exec">Executivo</button>
+    <button class="tab" data-v="comp">Comparativo &middot; Campanhas</button>
+    <button class="tab" data-v="met">M&eacute;tricas &middot; Completo</button>
+  </div>
+
+  <!-- ===== EXECUTIVO ===== -->
+  <div class="view active" id="v-exec">
+    <div class="kpis">
+      <div class="kpi dark"><div class="lbl">Investimento total</div><div class="val mid">R$&nbsp;1.106,17</div><div class="meta">R$&nbsp;720,85 lead &middot; R$&nbsp;385,32 v&iacute;deo</div></div>
+      <div class="kpi"><div class="lbl">Leads gerados</div><div class="val green">143</div><div class="meta">campanhas de formul&aacute;rio</div></div>
+      <div class="kpi"><div class="lbl">CPL m&eacute;dio</div><div class="val green">R$&nbsp;5,04</div><div class="meta">custo por lead</div></div>
+      <div class="kpi"><div class="lbl">Alcance</div><div class="val">36.889</div><div class="meta">freq. m&eacute;dia 2,02</div></div>
+      <div class="kpi"><div class="lbl">Impress&otilde;es</div><div class="val">74.367</div><div class="meta">CPM conta R$&nbsp;14,87</div></div>
+      <div class="kpi"><div class="lbl">Cliques no link</div><div class="val">617</div><div class="meta">CTR conta 0,83%</div></div>
+      <div class="kpi"><div class="lbl">Clique &rarr; lead</div><div class="val green">27,4%</div><div class="meta">nas campanhas de lead</div></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Funil de convers&atilde;o &middot; campanhas de lead</h3>
+      <div class="h-sub">Alcance, impress&otilde;es, cliques e leads das 2 campanhas de formul&aacute;rio. Taxas &agrave; esquerda &middot; custos &agrave; direita</div>
+      <div class="funnel3">
+        <div class="fn-side left">
+          <div class="fn-anno"><div class="fn-chip rate"><span class="k">Frequ&ecirc;ncia &middot; alc&rarr;impr</span><span class="v">1,66</span></div><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M0 5.5h15m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <div class="fn-anno"><div class="fn-chip rate"><span class="k">CTR &middot; impr&rarr;clique</span><span class="v">1,35%</span></div><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M0 5.5h15m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <div class="fn-anno"><div class="fn-chip rate"><span class="k">Convers&atilde;o &middot; clique&rarr;lead</span><span class="v">27,4%</span></div><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M0 5.5h15m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+        </div>
+        <div class="fn-stages">
+          <div class="fn-stage f1"><div class="fl">Alcance</div><div class="fv">23.242</div></div>
+          <div class="fn-arrow"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0v9m0 0l-4-4m4 4l4-4" stroke="#c7cfcc" stroke-width="1.5" fill="none"/></svg></div>
+          <div class="fn-stage f2"><div class="fl">Impress&otilde;es</div><div class="fv">38.618</div></div>
+          <div class="fn-arrow"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0v9m0 0l-4-4m4 4l4-4" stroke="#c7cfcc" stroke-width="1.5" fill="none"/></svg></div>
+          <div class="fn-stage f3"><div class="fl">Cliques no link</div><div class="fv">522</div></div>
+          <div class="fn-arrow"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0v9m0 0l-4-4m4 4l4-4" stroke="#c7cfcc" stroke-width="1.5" fill="none"/></svg></div>
+          <div class="fn-stage f4"><div class="fl">Leads</div><div class="fv">143</div></div>
+        </div>
+        <div class="fn-side right">
+          <div class="fn-anno"><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M20 5.5H5m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg><div class="fn-chip"><span class="k">Custo/mil alcan&ccedil;.</span><span class="v">R$&nbsp;31,02</span></div></div>
+          <div class="fn-anno"><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M20 5.5H5m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg><div class="fn-chip"><span class="k">CPM</span><span class="v">R$&nbsp;18,67</span></div></div>
+          <div class="fn-anno"><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M20 5.5H5m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg><div class="fn-chip"><span class="k">Custo/clique link</span><span class="v">R$&nbsp;1,38</span></div></div>
+          <div class="fn-anno"><svg class="fn-ar" width="20" height="11" viewBox="0 0 20 11"><path d="M20 5.5H5m0 0l4-4m-4 4l4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg><div class="fn-chip"><span class="k">CPL</span><span class="v">R$&nbsp;5,04</span></div></div>
+        </div>
+      </div>
+      <div class="fn-foot">Investido em capta&ccedil;&atilde;o de lead: <b>R$&nbsp;720,85</b> &middot; de cada 100 cliques, <b>27 viraram lead</b></div>
+    </div>
+
+    <div class="split">
+      <div class="mini">
+        <div class="mt">Campanhas de lead &middot; consolidado</div>
+        <div class="mrow"><span class="mk">Investimento</span><span class="mv">R$&nbsp;720,85</span></div>
+        <div class="mrow"><span class="mk">Alcance</span><span class="mv">23.242</span></div>
+        <div class="mrow"><span class="mk">Impress&otilde;es</span><span class="mv">38.618</span></div>
+        <div class="mrow"><span class="mk">Frequ&ecirc;ncia</span><span class="mv">1,66</span></div>
+        <div class="mrow"><span class="mk">Cliques no link</span><span class="mv">522</span></div>
+        <div class="mrow"><span class="mk">CTR</span><span class="mv">1,35%</span></div>
+        <div class="mrow"><span class="mk">Leads</span><span class="mv">143</span></div>
+        <div class="mrow"><span class="mk">CPL</span><span class="mv">R$&nbsp;5,04</span></div>
+      </div>
+      <div class="mini">
+        <div class="mt">Campanha de v&iacute;deo &middot; awareness</div>
+        <div class="mrow"><span class="mk">Investimento</span><span class="mv">R$&nbsp;385,32</span></div>
+        <div class="mrow"><span class="mk">Alcance</span><span class="mv">13.647</span></div>
+        <div class="mrow"><span class="mk">Impress&otilde;es</span><span class="mv">35.749</span></div>
+        <div class="mrow"><span class="mk">Frequ&ecirc;ncia</span><span class="mv">2,62</span></div>
+        <div class="mrow"><span class="mk">Cliques no link</span><span class="mv">95</span></div>
+        <div class="mrow"><span class="mk">Thruplays (v&iacute;deo assistido)</span><span class="mv">19.697</span></div>
+        <div class="mrow"><span class="mk">Custo por thruplay</span><span class="mv">R$&nbsp;0,02</span></div>
+        <div class="mrow"><span class="mk">CPM</span><span class="mv">R$&nbsp;10,78</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Investimento x Leads por campanha</h3><div class="h-sub">Investimento (barra) vs. leads gerados (linha)</div><div class="chart-box"><canvas id="chInvLeads"></canvas></div></div>
+      <div class="card"><h3>Distribui&ccedil;&atilde;o do investimento</h3><div class="h-sub">Total de R$&nbsp;1.106,17 no per&iacute;odo</div><div class="chart-sm"><canvas id="chDist"></canvas></div></div>
+    </div>
+
+    <div class="insight"><h3>Leitura estrat&eacute;gica</h3><p>Do total de <b>R$&nbsp;1.106,17</b> investidos, R$&nbsp;720,85 foram para capta&ccedil;&atilde;o de lead e geraram <b>143 leads a R$&nbsp;5,04</b> cada &middot; patamar competitivo para sa&uacute;de. A alavanca imediata &eacute; <b>realocar</b>: a 00_1 entrega lead a R$&nbsp;4,26 e a 00_2 a R$&nbsp;8,40. Migrar verba da 00_2 para a 00_1 derruba o CPL m&eacute;dio sem gastar mais. Os R$&nbsp;385,32 de v&iacute;deo n&atilde;o geram lead direto: trabalham reconhecimento a R$&nbsp;0,02 por visualiza&ccedil;&atilde;o e alimentam o remarketing que barateia as campanhas de formul&aacute;rio.</p></div>
+  </div>
+
+  <!-- ===== COMPARATIVO ===== -->
+  <div class="view" id="v-comp">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Campanhas ativas</div><div class="val">3</div><div class="meta">2 de lead + 1 de v&iacute;deo</div></div>
+      <div class="kpi"><div class="lbl">Investimento da conta</div><div class="val mid">R$&nbsp;1.106,17</div><div class="meta">todas as campanhas</div></div>
+      <div class="kpi"><div class="lbl">Leads gerados</div><div class="val green">143</div><div class="meta">s&oacute; campanhas de formul&aacute;rio</div></div>
+      <div class="kpi"><div class="lbl">CPL m&eacute;dio</div><div class="val green">R$&nbsp;5,04</div><div class="meta">refer&ecirc;ncia de compara&ccedil;&atilde;o</div></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Comparativo por campanha</h3>
+      <div class="h-sub">Vari&aacute;vel de CPL contra a m&eacute;dia da conta (R$&nbsp;5,04). Verde abaixo da m&eacute;dia (melhor), vermelho acima.</div>
+      <div class="tscroll" style="max-height:none">
+      <table class="mtable">
+        <thead><tr>
+          <th>Campanha</th><th>Objetivo</th><th class="r">Invest.</th><th class="r">Impress&otilde;es</th>
+          <th class="r">CTR</th><th class="r">Cliques</th><th class="r">Leads</th><th class="r">Clique&rarr;lead</th>
+          <th class="r">CPL</th><th class="r">vs m&eacute;dia</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>00_1 &middot; Triagem Embutida</td><td><span class="pill p-img">Leads</span></td>
+            <td class="r num">R$&nbsp;494,05</td><td class="r">27.560</td><td class="r">1,30%</td><td class="r">358</td>
+            <td class="r num">116</td><td class="r hi">32,4%</td><td class="r hi">R$&nbsp;4,26</td><td class="r"><span class="chg up">&minus;15%</span></td>
+          </tr>
+          <tr>
+            <td>00_2 &middot; Triagem Embutida</td><td><span class="pill p-img">Leads</span></td>
+            <td class="r num">R$&nbsp;226,80</td><td class="r">11.058</td><td class="r">1,48%</td><td class="r">164</td>
+            <td class="r num">27</td><td class="r">16,5%</td><td class="r">R$&nbsp;8,40</td><td class="r"><span class="chg dn">+67%</span></td>
+          </tr>
+          <tr>
+            <td>00_1 &middot; Plano Familiar</td><td><span class="pill p-car">V&iacute;deo</span></td>
+            <td class="r num">R$&nbsp;385,32</td><td class="r">35.749</td><td class="r">0,27%</td><td class="r">95</td>
+            <td class="r" style="color:#b6bdc4">n/a</td><td class="r" style="color:#b6bdc4">n/a</td><td class="r" style="color:#b6bdc4">n/a</td><td class="r" style="color:#b6bdc4">n/a</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>CPL por campanha</h3><div class="h-sub">Custo por lead vs. m&eacute;dia da conta</div><div class="chart-sm"><canvas id="chCPL"></canvas></div></div>
+      <div class="card"><h3>Qualidade do clique &middot; clique&rarr;lead</h3><div class="h-sub">Dos que clicaram, quantos % viraram lead</div><div class="chart-sm"><canvas id="chConv"></canvas></div></div>
+    </div>
+
+    <div class="conc" style="margin-top:18px">
+      <div class="lbl">Diagn&oacute;stico de otimiza&ccedil;&atilde;o</div>
+      <p>A <b>00_1</b> &eacute; o motor da conta: R$&nbsp;4,26 por lead e 32,4% de convers&atilde;o clique&rarr;lead. A <b>00_2</b> custa <b>97% mais</b> por lead (R$&nbsp;8,40), mesmo tendo CTR maior (1,48% vs 1,30%). Ela atrai clique, mas perde na convers&atilde;o: s&oacute; 16,5% viram lead, metade da 00_1.</p>
+      <p>A&ccedil;&atilde;o: <b>realocar or&ccedil;amento da 00_2 para a 00_1</b> (ou duplicar a 00_1 com o p&uacute;blico vencedor) e <b>revisar p&uacute;blico e formul&aacute;rio da 00_2</b>: segmenta&ccedil;&atilde;o larga ou formul&aacute;rio com atrito costumam ser a causa da queda entre clique e lead. O pr&oacute;ximo corte de custo est&aacute; no <b>n&iacute;vel de an&uacute;ncio</b>.</p>
+    </div>
+  </div>
+
+  <!-- ===== METRICAS COMPLETO ===== -->
+  <div class="view" id="v-met">
+    <div class="card">
+      <h3>M&eacute;tricas completas por campanha &middot; <span id="rowCount">3</span></h3>
+      <div class="h-sub">Todas as m&eacute;tricas do Gerenciador. Clique nos cabe&ccedil;alhos para ordenar &middot; filtre por objetivo &middot; role na horizontal para ver tudo.</div>
+      <div class="tbar">
+        <div class="seg-filter" id="objFilter">
+          <button class="chip active" data-f="todos">Todos</button>
+          <button class="chip" data-f="Leads">Leads</button>
+          <button class="chip" data-f="V&iacute;deo">V&iacute;deo</button>
+        </div>
+      </div>
+      <div class="tscroll">
+      <table class="mtable">
+        <thead><tr>
+          <th data-s="nome">Campanha</th>
+          <th data-s="obj">Objetivo</th>
+          <th data-s="invest" class="r">Invest.</th>
+          <th data-s="alc" class="r">Alcance</th>
+          <th data-s="impr" class="r">Impress&otilde;es</th>
+          <th data-s="freq" class="r">Freq.</th>
+          <th data-s="cpm" class="r">CPM</th>
+          <th data-s="cliques" class="r">Cliques link</th>
+          <th data-s="ctr" class="r">CTR</th>
+          <th data-s="ccl" class="r">Custo/clique link</th>
+          <th data-s="cpctodos" class="r">CPC (todos)</th>
+          <th data-s="res" class="r">Resultado</th>
+          <th data-s="custo_res" class="r">Custo/result.</th>
+          <th data-s="conv" class="r">Clique&rarr;lead</th>
+        </tr></thead>
+        <tbody id="mbody"></tbody>
+      </table>
+      </div>
+      <div class="h-sub" style="margin-top:12px">Custo/clique link = investimento &divide; cliques no link. CPC (todos) &eacute; a m&eacute;trica nativa da Meta (conta todos os cliques, n&atilde;o s&oacute; no link) &middot; por isso os dois valores diferem.</div>
+    </div>
+  </div>
+
+  <div class="foot"><b>keepads</b> &middot; Relat&oacute;rio de tr&aacute;fego pago &middot; respons&aacute;vel Pedro Barreto &middot; fonte: Gerenciador de An&uacute;ncios Meta &middot; n&iacute;vel de campanha &middot; 01&ndash;14 jul 2026</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('pt-BR');
+const brl = v => 'R$\u00a0'+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $('v-'+b.dataset.v).classList.add('active');
+});
+
+const GREEN='#00CA9E',GREEND='#00a884',INK='#0D0D0D',RED='#ef5b4c',MUTE='#6b7280',GOLD='#d4a531';
+Chart.defaults.color=MUTE; Chart.defaults.font.family="'Poppins',sans-serif"; Chart.defaults.font.size=11;
+const grid={color:'rgba(13,13,13,.06)'};
+
+new Chart($('chInvLeads'),{type:'bar',
+  data:{labels:['00_1 Triagem','00_2 Triagem'],datasets:[
+    {label:'Investimento (R$)',data:[494.05,226.80],backgroundColor:GREEN,borderRadius:6,yAxisID:'y',order:2},
+    {label:'Leads',data:[116,27],type:'line',borderColor:INK,backgroundColor:INK,borderWidth:2,tension:.3,pointRadius:5,pointBackgroundColor:INK,yAxisID:'y1',order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14}}},
+    scales:{y:{beginAtZero:true,grid,title:{display:true,text:'Investimento (R$)'}},
+      y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'Leads'}}}}});
+
+new Chart($('chDist'),{type:'doughnut',
+  data:{labels:['00_1 Leads','00_2 Leads','V\u00eddeo (awareness)'],
+    datasets:[{data:[494.05,226.80,385.32],backgroundColor:[GREEND,GREEN,GOLD],borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12}},
+      tooltip:{callbacks:{label:c=>c.label+': '+brl(c.raw)}}}}});
+
+new Chart($('chCPL'),{type:'bar',
+  data:{labels:['00_1','00_2'],datasets:[
+    {label:'CPL (R$)',data:[4.26,8.40],backgroundColor:[GREEND,RED],borderRadius:6,order:2},
+    {label:'M\u00e9dia da conta (R$\u00a05,04)',data:[5.04,5.04],type:'line',borderColor:MUTE,borderDash:[6,5],borderWidth:1.5,pointRadius:0,order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12}},
+      tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.raw)}}},
+    scales:{y:{beginAtZero:true,grid,ticks:{callback:v=>'R$'+v}}}}});
+
+new Chart($('chConv'),{type:'bar',
+  data:{labels:['00_1','00_2'],datasets:[
+    {label:'Clique\u2192lead (%)',data:[32.4,16.5],backgroundColor:[GREEND,RED],borderRadius:6}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toString().replace('.',',')+'%'}}},
+    scales:{y:{beginAtZero:true,grid,ticks:{callback:v=>v+'%'}}}}});
+
+// ===== Tabela completa =====
+const CAMPS=[
+  {nome:'00_1 \u00b7 Triagem Embutida',obj:'Leads',invest:494.05,alc:16475,impr:27560,freq:1.67,cpm:17.93,cliques:358,ctr:1.30,ccl:1.38,cpctodos:0.73,res:116,resfmt:'116 leads',custo_res:4.26,custofmt:'R$\u00a04,26',conv:32.4,convfmt:'32,4%'},
+  {nome:'00_2 \u00b7 Triagem Embutida',obj:'Leads',invest:226.80,alc:6767,impr:11058,freq:1.63,cpm:20.51,cliques:164,ctr:1.48,ccl:1.38,cpctodos:0.85,res:27,resfmt:'27 leads',custo_res:8.40,custofmt:'R$\u00a08,40',conv:16.5,convfmt:'16,5%'},
+  {nome:'00_1 \u00b7 Plano Familiar',obj:'V\u00eddeo',invest:385.32,alc:13647,impr:35749,freq:2.62,cpm:10.78,cliques:95,ctr:0.27,ccl:4.06,cpctodos:1.06,res:19697,resfmt:'19.697 views',custo_res:0.0196,custofmt:'R$\u00a00,02',conv:null,convfmt:'n/a'}
+];
+const pcls={'Leads':'p-img','V\u00eddeo':'p-car'};
+let oFilter='todos', oSort='invest', oAsc=false;
+const pct = v => v.toFixed(2).replace('.',',')+'%';
+
+function renderTable(){
+  let rows=CAMPS.filter(c=>oFilter=='todos'||c.obj==oFilter);
+  rows.sort((a,b)=>{let va=a[oSort],vb=b[oSort];
+    if(va===null)va=-1; if(vb===null)vb=-1;
+    if(typeof va=='string'){va=va.toLowerCase();vb=vb.toLowerCase();return oAsc?(va<vb?-1:1):(va>vb?-1:1);}
+    return oAsc?va-vb:vb-va;});
+  $('rowCount').textContent=rows.length;
+  $('mbody').innerHTML=rows.map(c=>`<tr>
+    <td>${c.nome}</td>
+    <td><span class="pill ${pcls[c.obj]}">${c.obj}</span></td>
+    <td class="r num">${brl(c.invest)}</td>
+    <td class="r">${nf.format(c.alc)}</td>
+    <td class="r">${nf.format(c.impr)}</td>
+    <td class="r">${c.freq.toFixed(2).replace('.',',')}</td>
+    <td class="r">${brl(c.cpm)}</td>
+    <td class="r">${nf.format(c.cliques)}</td>
+    <td class="r">${pct(c.ctr)}</td>
+    <td class="r">${brl(c.ccl)}</td>
+    <td class="r">${brl(c.cpctodos)}</td>
+    <td class="r ${c.obj=='Leads'?'hi':''}">${c.resfmt}</td>
+    <td class="r">${c.custofmt}</td>
+    <td class="r ${c.conv&&c.conv>25?'hi':''}">${c.convfmt}</td>
+  </tr>`).join('');
+  document.querySelectorAll('.mtable thead th').forEach(th=>{
+    th.classList.toggle('sorted',th.dataset.s==oSort);
+    th.classList.toggle('asc',th.dataset.s==oSort&&oAsc);});
+}
+document.querySelectorAll('#objFilter .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#objFilter .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active');oFilter=c.dataset.f;renderTable();});
+document.querySelectorAll('.mtable thead th[data-s]').forEach(th=>th.onclick=()=>{
+  const s=th.dataset.s; if(oSort==s){oAsc=!oAsc;}else{oSort=s;oAsc=false;} renderTable();});
+renderTable();
+</script>
+</body>
+</html>
